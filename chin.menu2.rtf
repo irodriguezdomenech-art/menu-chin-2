@@ -1,0 +1,135 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="es">\
+<head>\
+  <meta charset="UTF-8" />\
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\
+  <title>Planificador de Men\'fas & Lista de la Compra</title>\
+  <script src="https://cdn.tailwindcss.com"></script>\
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>\
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>\
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\
+</head>\
+<body class="bg-slate-50 text-slate-800 font-sans pb-12">\
+\
+  <div id="root"></div>\
+\
+  <script type="text/babel">\
+    const \{ useState, useEffect \} = React;\
+\
+    // --- BASE DE DATOS SEPARADA POR TIPOS DE PLATO ---\
+    const PRIMEROS_PLATO = [\
+      \{ id: 'p1', name: 'Gazpacho andaluz', ingredients: ['Tomates', 'Pepino', 'Pimiento verde', 'Ajo', 'Aceite de oliva'] \},\
+      \{ id: 'p2', name: 'Lentejas con verduras y curry', ingredients: ['Lentejas', 'Zanahoria', 'Cebolla', 'Pimiento', 'Curry en polvo'] \},\
+      \{ id: 'p3', name: 'Salmorejo cordob\'e9s', ingredients: ['Tomates', 'Pan', 'Aceite de oliva', 'Ajo', 'Huevo duro', 'Jam\'f3n'] \},\
+      \{ id: 'p4', name: 'Menestra de verduras variadas', ingredients: ['Guisantes', 'Zanahorias', 'Jud\'edas verdes', 'Alcachofas'] \},\
+      \{ id: 'p5', name: 'Crema fr\'eda de calabac\'edn y puerro', ingredients: ['Calabac\'edn', 'Puerro', 'Quesitos', 'Aceite de oliva'] \},\
+      \{ id: 'p6', name: 'Ensalada mixta con at\'fan', ingredients: ['Lechuga', 'Tomate', 'Cebolla', 'At\'fan en conserva', 'Huevos'] \},\
+      \{ id: 'p7', name: 'Arroz a la cubana / Paella de verduras', ingredients: ['Arroz', 'Tomate frito', 'Huevos', 'Verduras variadas'] \},\
+      \{ id: 'p8', name: 'Consom\'e9 / Sopa de verduras', ingredients: ['Verduras de caldo', 'Fideos o picatostes'] \}\
+    ];\
+\
+    const SEGUNDOS_PLATO = [\
+      \{ id: 's1', name: 'Pollo al curry con arroz basmati', ingredients: ['Pechugas de pollo', 'Curry en polvo', 'Arroz basmati', 'Nata'] \},\
+      \{ id: 's2', name: 'Fideu\'e1 de marisco', ingredients: ['Fideos para fideu\'e1', 'Marisco variado', 'Caldo de pescado'] \},\
+      \{ id: 's3', name: 'Carrilleras de vacuno guisadas', ingredients: ['Carrilleras de vacuno', 'Vino tinto', 'Cebolla', 'Zanahoria'] \},\
+      \{ id: 's4', name: 'Bacalao al horno con pisto', ingredients: ['Bacalao', 'Pimiento rojo', 'Pimiento verde', 'Calabac\'edn'] \},\
+      \{ id: 's5', name: 'Rotti de pollo con patatas', ingredients: ['Rotti de pollo', 'Patatas', 'Ajo', 'Romero'] \},\
+      \{ id: 's6', name: 'Merluza a la plancha con esp\'e1rragos', ingredients: ['Merluza', 'Esp\'e1rragos verdes', 'Ajo', 'Lim\'f3n'] \},\
+      \{ id: 's7', name: 'Hamburguesas caseras con ensalada', ingredients: ['Carne picada', 'Lechuga', 'Tomate', 'Pan brioche'] \},\
+      \{ id: 's8', name: 'Solomillo de cerdo con guarnici\'f3n', ingredients: ['Solomillo de cerdo', 'Patatas', 'Pimientos'] \}\
+    ];\
+\
+    const CENAS = [\
+      \{ id: 'c1', name: 'Ensalada de tomate y burrata', ingredients: ['Tomates', 'Burrata', 'Albahaca', 'Aceite de oliva'] \},\
+      \{ id: 'c2', name: 'Tortilla francesa de calabac\'edn', ingredients: ['Huevos', 'Calabac\'edn', 'Aceite de oliva'] \},\
+      \{ id: 'c3', name: 'Colirroz salteado con salm\'f3n a la plancha', ingredients: ['Coliflor', 'Salm\'f3n fresco', 'Ajo'] \},\
+      \{ id: 'c4', name: 'Huevos rellenos de at\'fan y aguacate', ingredients: ['Huevos', 'At\'fan en conserva', 'Aguacate'] \},\
+      \{ id: 'c5', name: 'FuturPizza de base de quinoa y calabac\'edn', ingredients: ['Quinoa', 'Calabac\'edn', 'Queso mozzarella', 'Tomate frito'] \},\
+      \{ id: 'c6', name: 'Revuelto de setas y esp\'e1rragos', ingredients: ['Huevos', 'Setas variadas', 'Esp\'e1rragos trigueros'] \},\
+      \{ id: 'c7', name: 'Croquetas caseras con ensalada', ingredients: ['Croquetas', 'Lechuga variada'] \},\
+      \{ id: 'c8', name: 'Crema de boniato y quinoa', ingredients: ['Boniato', 'Quinoa', 'Aceite de oliva'] \}\
+    ];\
+\
+    const MONTHS = ['Agosto 2026', 'Septiembre 2026', 'Octubre 2026', 'Noviembre 2026', 'Diciembre 2026', 'Enero 2027'];\
+\
+    function App() \{\
+      const [diners, setDiners] = useState(4);\
+      const [pantry, setPantry] = useState('Tomates, Huevos, Aceite de oliva, Arroz');\
+      const [activeTab, setActiveTab] = useState('menu');\
+      const [selectedMonth, setSelectedMonth] = useState(0);\
+      const [menus, setMenus] = useState(\{\});\
+\
+      useEffect(() => \{\
+        generateAllMenus();\
+      \}, []);\
+\
+      const getRandomItem = (array) => array[Math.floor(Math.random() * array.length)];\
+\
+      const generateAllMenus = () => \{\
+        const newMenus = \{\};\
+        MONTHS.forEach((month, index) => \{\
+          const daysInMonth = 30;\
+          const monthMenu = [];\
+          for (let day = 1; day <= daysInMonth; day++) \{\
+            monthMenu.push(\{\
+              day,\
+              firstCourse: getRandomItem(PRIMEROS_PLATO),\
+              secondCourse: getRandomItem(SEGUNDOS_PLATO),\
+              dinner: getRandomItem(CENAS)\
+            \});\
+          \}\
+          newMenus[index] = monthMenu;\
+        \});\
+        setMenus(newMenus);\
+      \};\
+\
+      const handleRegenerateDay = (dayIndex) => \{\
+        const updatedMonth = [...menus[selectedMonth]];\
+        updatedMonth[dayIndex] = \{\
+          ...updatedMonth[dayIndex],\
+          firstCourse: getRandomItem(PRIMEROS_PLATO),\
+          secondCourse: getRandomItem(SEGUNDOS_PLATO),\
+          dinner: getRandomItem(CENAS)\
+        \};\
+        setMenus(\{ ...menus, [selectedMonth]: updatedMonth \});\
+      \};\
+\
+      const getShoppingList = () => \{\
+        const currentMenu = menus[selectedMonth] || [];\
+        const ingredientsMap = \{\};\
+        const pantryList = pantry.toLowerCase().split(',').map(item => item.trim());\
+\
+        currentMenu.forEach(day => \{\
+          const allDayIngredients = [\
+            ...day.firstCourse.ingredients,\
+            ...day.secondCourse.ingredients,\
+            ...day.dinner.ingredients\
+          ];\
+\
+          allDayIngredients.forEach(ing => \{\
+            const isInPantry = pantryList.some(p => p.length > 2 && ing.toLowerCase().includes(p));\
+            if (!isInPantry) \{\
+              ingredientsMap[ing] = (ingredientsMap[ing] || 0) + 1;\
+            \}\
+          \});\
+        \});\
+\
+        return Object.entries(ingredientsMap).map(([name, count]) => (\{\
+          name,\
+          estimatedQty: `$\{count * diners * 40\}g aprox. ($\{count\} veces en el mes)`\
+        \}));\
+      \};\
+\
+      return (\
+        <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg flex flex-col">\
+          \{/* Header */\}\
+          <header class="bg-emerald-600 text-white p-4 sticky top-0 z-10 shadow-md">\
+            <h1 class="text-xl font-bold text-center">\uc0\u55356 \u57167  Men\'fa de 2 Platos + Cena</h1>\
+            <p class="text-xs text-emerald-100 text-center">Inspirado en tus}
